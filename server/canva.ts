@@ -31,7 +31,15 @@ export function shouldAttachCanva(request: PluginSessionOpenRequest, settings: C
 
 export function buildCanvaMcpServer(
   settings: CanvaSettings,
+  accessToken?: string,
 ): PluginSessionOpenRequest["mcpServers"][string] {
+  if (accessToken) {
+    return {
+      type: "http",
+      url: settings.serverUrl,
+      headers: { Authorization: `Bearer ${accessToken}` },
+    };
+  }
   if (settings.transport === "mcp-remote") {
     return {
       type: "stdio",

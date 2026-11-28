@@ -6,7 +6,8 @@ export const canvaSettingsSchema = z.object({
   serverName: z.string().trim().min(1).default("canva"),
   serverUrl: z.string().url().default("https://mcp.canva.com/mcp"),
   transport: z.enum(["http", "mcp-remote"]).default("http"),
-  targetProviders: z.string().default("claude,codex,opencode"),
+  authMode: z.enum(["plugin", "provider"]).default("plugin"),
+  targetProviders: z.string().default("antigravity,mistral-vibe"),
   includePromptHint: z.boolean().default(true),
 });
 
