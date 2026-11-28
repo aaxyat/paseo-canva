@@ -1,7 +1,7 @@
 {
   "name": "paseo-canva",
   "version": "0.2.0",
-  "description": "Attach Canva's MCP server and /canva slash command to Paseo agents, with sign-in handled by the plugin.",
+  "description": "Attaches Canva's MCP server and a /canva slash command to Paseo agents. The plugin owns sign-in.",
   "license": "MIT",
   "repository": {
     "type": "git",

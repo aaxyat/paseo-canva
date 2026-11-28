@@ -4,16 +4,16 @@ A [Paseo](https://paseo.sh/) plugin that attaches Canva's MCP server (`https://m
 
 ## Features
 
-- Settings at `Settings > Plugins > Canva`. No composer buttons or sidebar items.
-- Sign-in is handled by the plugin. One Canva OAuth grant is stored on the Paseo host and reused by every configured provider, including providers added later.
-- Tokens refresh automatically, and the settings screen shows when the current access token expires.
-- Headless hosts finish the same sign-in by pasting the redirect back, so no port forwarding is needed.
-- `/canva` slash command:
-  - `/canva <prompt>` — attaches Canva MCP for the active agent session (reloading if needed) and sends the prompt.
-  - `/canva` or `/canva on` — enables Canva MCP for the current agent.
-  - `/canva off` — detaches Canva MCP from the current agent.
-  - `/canva settings` — opens the Canva plugin settings screen.
-- Provider targeting: configure which Paseo providers receive Canva MCP automatically (default: `antigravity,mistral-vibe`).
+- Settings live at `Settings > Plugins > Canva`. The plugin adds no composer buttons or sidebar items.
+- The plugin owns sign-in. It stores one Canva OAuth grant on the Paseo host and reuses it for every provider you configure. That includes providers you add later.
+- Tokens refresh when they expire, and the settings screen shows when the current access token expires.
+- A host without a browser finishes the same sign-in by pasting the redirect back. You do not need port forwarding.
+- Slash commands:
+  - `/canva <prompt>` attaches Canva MCP for the active agent, then sends the prompt.
+  - `/canva` and `/canva on` attach Canva MCP for the current agent.
+  - `/canva off` detaches it from the current agent.
+  - `/canva settings` opens the plugin settings screen.
+- Automatic attachment uses the provider list in settings (default `antigravity,mistral-vibe`).
 
 ## Install
 
@@ -28,17 +28,21 @@ paseo plugin add git:aaxyat/paseo-canva --ref v0.2.0
 
 ## Authentication
 
-Canva requires OAuth, and its docs rule out organization-level or service-account credentials, so every Paseo host signs in once.
+Canva requires OAuth for every user. Its documentation rules out organization-level and service-account credentials, so each Paseo host signs in once.
 
-The default mode keeps that grant in the plugin:
+Sign in from the plugin:
 
 1. Open `Settings > Plugins > Canva` and press Sign in.
-2. Approve the request in the browser tab that opens.
-3. The plugin stores the result at `~/.paseo/plugin-auth/canva.json` with mode `0600` and injects the access token as an `Authorization` header for every target provider.
+2. Approve the request in the tab that opens.
+3. The plugin writes the result to `~/.paseo/plugin-auth/canva.json` with mode `0600`, then injects the access token as an `Authorization` header for every target provider.
 
-On a host without a browser, press Sign in, copy the sign-in link, open it on another device, then paste the address you land on into `Paste redirect URL or code` and press Finish sign-in. The redirect fails to load, which is expected; the code is what matters.
+On a host without a browser, press Sign in and copy the sign-in link. Open that link on another device, approve, then paste the address you land on into `Paste redirect URL or code` and press Finish sign-in. The page will not load because nothing listens on that port. The code in the address is what the plugin needs.
 
-To leave OAuth to each provider instead, set `authMode` to `provider`. In that mode each provider's MCP client signs in on its own, and the `mcp-remote` transport (`npx -y mcp-remote https://mcp.canva.com/mcp`, tokens in `~/.mcp-auth/`) is available for clients that only speak stdio.
+Set `authMode` to `provider` to leave OAuth to each provider. Each provider's MCP client then signs in on its own, and the `mcp-remote` bridge covers clients that speak only stdio. The bridge keeps its token in `~/.mcp-auth/`:
+
+```bash
+npx -y mcp-remote https://mcp.canva.com/mcp
+```
 
 ## Development
 
