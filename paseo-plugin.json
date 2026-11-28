@@ -1,0 +1,9 @@
+{
+  "id": "canva",
+  "name": "Canva",
+  "description": "Attach Canva's MCP server and design workflow guidance to Paseo agents.",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.17.6"
+  }
+}
